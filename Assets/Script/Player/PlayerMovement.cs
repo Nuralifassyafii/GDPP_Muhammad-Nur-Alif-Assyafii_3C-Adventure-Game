@@ -1,5 +1,6 @@
 using JetBrains.Annotations;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class PlayerMovement : MonoBehaviour
 {
@@ -29,14 +30,21 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private Vector3 _climbingOffset;
     [SerializeField] private float _climbingSpeed;
 
+    [SerializeField] private Transform _cameraTransform;
+    [SerializeField] private CameraManager _cameraManager;
     private Rigidbody _rigidBody;
+
+    private Animator _animator;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
 
     private void Awake()
     {
         _rigidBody = GetComponent<Rigidbody>();
+        _animator = GetComponent<Animator>();
         movementSpeed = walkingSpeed;
         _enumPlayer = EnumPlayer.Stance;
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
     }
     void Start()
     {
@@ -67,14 +75,30 @@ public class PlayerMovement : MonoBehaviour
     {
         bool isClimbing = _enumPlayer == EnumPlayer.Climb;
         Vector3 movementDirection;
+        float rotationAngle;
         if (!isClimbing)
         {
             if(lookDirection.magnitude >= 0.1)
             {
-                float rotationAngle = Mathf.Atan2(lookDirection.x, lookDirection.y) * Mathf.Rad2Deg;
-                transform.rotation = Quaternion.Euler(0f,rotationAngle, 0f);
-                movementDirection = Quaternion.Euler(0f,rotationAngle,0f)*Vector3.forward;
-                _rigidBody.AddForce(movementDirection * movementSpeed * Time.deltaTime);
+                if(_cameraManager._cameraState == EnumCamera.ThirdPersonCamera)
+                {
+                    rotationAngle = Mathf.Atan2(lookDirection.x, lookDirection.y) * Mathf.Rad2Deg + _cameraTransform.eulerAngles.y;
+                    transform.rotation = Quaternion.Euler(0f,rotationAngle, 0f);
+                    movementDirection = Quaternion.Euler(0f,rotationAngle,0f)*Vector3.forward;
+                    _rigidBody.AddForce(movementDirection * movementSpeed * Time.deltaTime);
+
+                }
+                else
+                {
+                    transform.rotation = Quaternion.Euler(0f, _cameraTransform.eulerAngles.y, 0f);
+                    Vector3 upDirection = lookDirection.y * transform.forward;
+                    Vector3 sideDirection = lookDirection.x * transform.right;
+                    movementDirection = upDirection + sideDirection;
+                    _rigidBody.AddForce(movementDirection * movementSpeed * Time.deltaTime);
+                }
+
+                Vector3 velocity = new Vector3(_rigidBody.linearVelocity.x, 0, _rigidBody.linearVelocity.z);
+                _animator.SetFloat("Velocity", velocity.magnitude * lookDirection.magnitude);
             }
         }
         else
@@ -136,6 +160,7 @@ public class PlayerMovement : MonoBehaviour
 
     public void isClimbing()
     {
+        _cameraManager.setWarpCamera(true);
         bool isInfrontOfClimbingWall = Physics.Raycast(
             _climbingCheck.position, transform.forward, out RaycastHit hit, _climbingdistance, _climbingLayer);
 
@@ -148,16 +173,18 @@ public class PlayerMovement : MonoBehaviour
             _enumPlayer = EnumPlayer.Climb;
             _rigidBody.useGravity = false;
         }
-        
+        _cameraManager.TPSFieldOfView(100);
     }
 
     public void CancelClimbing()
     {
-        if(_enumPlayer == EnumPlayer.Climb)
+        _cameraManager.setWarpCamera(false);
+        if (_enumPlayer == EnumPlayer.Climb)
         {
             _enumPlayer = EnumPlayer.Stance;
             _rigidBody.useGravity = true;
             transform.position -= transform.forward;
         }
+        _cameraManager.TPSFieldOfView(60);
     }
 }

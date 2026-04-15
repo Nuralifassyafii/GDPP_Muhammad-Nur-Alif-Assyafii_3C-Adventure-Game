@@ -9,6 +9,7 @@ public class InputManager : MonoBehaviour
     public Action OnClimbingCheck;
     public Action onJumpCheck;
     public Action onCancelClimbingCheck;
+    public Action onSwitchCamera;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -22,6 +23,7 @@ public class InputManager : MonoBehaviour
         checkKey(KeyCode.LeftShift, "Sprint");
         checkKey(KeyCode.E, "Climbing");
         checkKey(KeyCode.C, "CancelClimbing");
+        checkKey(KeyCode.Q, "SwitchCamera");
         CheckMovement();
     }
 
@@ -71,6 +73,12 @@ public class InputManager : MonoBehaviour
                 if (isKeyPressed)
                 {
                     onCancelClimbingCheck();
+                }
+                break;
+            case "SwitchCamera":
+                if (isKeyPressed)
+                {
+                    onSwitchCamera();
                 }
                 break;
             default:
