@@ -10,6 +10,12 @@ public class InputManager : MonoBehaviour
     public Action onJumpCheck;
     public Action onCancelClimbingCheck;
     public Action onSwitchCamera;
+    public Action<bool> onCrouch;
+    public Action onGlide;
+    public Action cancelGlide;
+    public Action OnPunching;
+
+    bool isCrouching = false;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -24,6 +30,10 @@ public class InputManager : MonoBehaviour
         checkKey(KeyCode.E, "Climbing");
         checkKey(KeyCode.C, "CancelClimbing");
         checkKey(KeyCode.Q, "SwitchCamera");
+        checkKey(KeyCode.LeftControl, "Crouch");
+        checkKey(KeyCode.RightControl, "Crouch");
+        checkKey(KeyCode.G, "Glide");
+        checkKey(KeyCode.Mouse0, "Punching");
         CheckMovement();
     }
 
@@ -72,13 +82,42 @@ public class InputManager : MonoBehaviour
             case "CancelClimbing":
                 if (isKeyPressed)
                 {
-                    onCancelClimbingCheck();
+                    if (OnClimbingCheck != null)
+                    {
+                        onCancelClimbingCheck();
+                    }
+                    if(OnClimbingCheck != null)
+                    {
+                        cancelGlide();
+                    }
                 }
                 break;
             case "SwitchCamera":
                 if (isKeyPressed)
                 {
                     onSwitchCamera();
+                }
+                break;
+            case "Crouch":
+                if (isKeyPressed)
+                {
+                    isCrouching = !isCrouching;
+                    onCrouch(isCrouching);
+                }
+                break;
+            case "Glide":
+                if (isKeyPressed)
+                {
+                    if(onGlide != null)
+                    {
+                        onGlide();
+                    }
+                }
+                break;
+            case "Punching":
+                if (isKeyPressed)
+                {
+                    OnPunching();
                 }
                 break;
             default:

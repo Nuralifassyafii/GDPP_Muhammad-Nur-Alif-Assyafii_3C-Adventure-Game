@@ -3,5 +3,6 @@ using UnityEngine;
 public enum EnumPlayer
 {
   Stance,
-  Climb
+  Climb,
+  Gliding
 }

@@ -10,6 +10,8 @@ public class CameraManager : MonoBehaviour
     public CinemachineCamera _1stPersonCamera;
     public CinemachineCamera _3rdPersonCamera;
 
+    public Action onChangePrespective;
+
     public InputManager _inputManager;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -48,6 +50,7 @@ public class CameraManager : MonoBehaviour
 
     public void SwitchCamera()
     {
+        onChangePrespective();
         if(_cameraState == EnumCamera.firstPersonCamera)
         {
             _cameraState = EnumCamera.ThirdPersonCamera;
