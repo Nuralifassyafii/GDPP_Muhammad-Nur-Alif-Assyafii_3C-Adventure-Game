@@ -2,6 +2,7 @@ using JetBrains.Annotations;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 public class PlayerMovement : MonoBehaviour
 {
@@ -59,6 +60,8 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private Transform _hitPosition;
     [SerializeField] private float _hitRadius;
     [SerializeField] private LayerMask _hitLayer;
+
+    public PlayerAudioManager _playerAudioManager;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
 
     private void Awake()
@@ -85,6 +88,7 @@ public class PlayerMovement : MonoBehaviour
         InputManager.onGlide += StartGlide;
         InputManager.cancelGlide += CancelGlide;
         InputManager.OnPunching += Punching;
+        InputManager.OnEscape += BackToMenu;
     }
 
     private void OnDestroy()
@@ -99,6 +103,7 @@ public class PlayerMovement : MonoBehaviour
         InputManager.onGlide -= StartGlide;
         InputManager.cancelGlide -= CancelGlide;
         InputManager.OnPunching -= Punching;
+        InputManager.OnEscape -= BackToMenu;
     }
 
     // Update is called once per frame
@@ -280,6 +285,7 @@ public class PlayerMovement : MonoBehaviour
         {
             _enumPlayer = EnumPlayer.Gliding;
             _animator.SetBool("IsGlide", _enumPlayer == EnumPlayer.Gliding);
+            _playerAudioManager.PlayGliding();
         }
     }
 
@@ -289,6 +295,7 @@ public class PlayerMovement : MonoBehaviour
         {
             _enumPlayer = EnumPlayer.Stance;
             _animator.SetBool("IsGlide",_enumPlayer == EnumPlayer.Gliding);
+            _playerAudioManager.StopPlayGliding();
         }
     }
 
@@ -345,5 +352,12 @@ public class PlayerMovement : MonoBehaviour
                 Destroy(HitObject[i].gameObject);
             }
         }
+    }
+
+    public void BackToMenu()
+    {
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+        SceneManager.LoadScene("MainMenuScene");
     }
 }

@@ -1,4 +1,5 @@
 using System;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -14,6 +15,7 @@ public class InputManager : MonoBehaviour
     public Action onGlide;
     public Action cancelGlide;
     public Action OnPunching;
+    public Action OnEscape;
 
     bool isCrouching = false;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -34,6 +36,7 @@ public class InputManager : MonoBehaviour
         checkKey(KeyCode.RightControl, "Crouch");
         checkKey(KeyCode.G, "Glide");
         checkKey(KeyCode.Mouse0, "Punching");
+        checkKey(KeyCode.Escape, "Escape");
         CheckMovement();
     }
 
@@ -118,6 +121,12 @@ public class InputManager : MonoBehaviour
                 if (isKeyPressed)
                 {
                     OnPunching();
+                }
+                break;
+            case "Escape":
+                if (isKeyPressed)
+                {
+                    OnEscape();
                 }
                 break;
             default:
